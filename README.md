@@ -7,11 +7,15 @@ You can read every line of the model in about 15 minutes. Train it on a laptop C
 ```
 .
 ├── model.py            # the architecture - read this first
-├── train.py            # training loop
+├── train.py            # training loop (Shakespeare)
 ├── generate.py         # sample from a trained checkpoint
 ├── download_data.py    # fetch the full ~1MB Tiny Shakespeare corpus
+├── turtle_lang.py      # tiny Logo dialect + stdlib turtle runner (stretch)
+├── train_turtle.py     # same MiniGPT, trained on turtle programs (stretch)
+├── test_turtle_lang.py # parser/executor tests for the turtle dialect
 ├── data/
-│   └── sample.txt      # small bundled corpus (~15KB), enough to run immediately
+│   ├── sample.txt             # small bundled Shakespeare sample so train.py always runs
+│   └── turtle_sample.txt      # one known-good turtle program; draw with --run
 ├── exercises.md        # things to try after you've got it running
 └── requirements.txt
 ```
@@ -46,6 +50,33 @@ I will not take my sister to the world.
 ```
 
 It's still gibberish if you read closely, but it's *learned-the-format* gibberish. The model has figured out character names go in caps with a colon, lines are roughly iambic, blocks are separated by blank lines. That's it doing pattern extraction from raw characters.
+
+## Stretch: a turtle that actually runs
+
+Shakespeare is the right first demo, but the samples will not "run" in any interpreter. The stretch path trains the **same MiniGPT** on a tiny Logo dialect whose programs fit in the 128-character context window. Every training example is valid by construction, so a successful sample is something you can draw.
+
+```
+repeat 4 [ fd 50 rt 90 ]
+end
+```
+
+```bash
+# Optional: peek at a known-good program (stdlib turtle; click the window to close)
+python turtle_lang.py --run data/turtle_sample.txt
+
+# Train (writes data/turtle.txt if missing, a couple of minutes on CPU)
+python train_turtle.py
+
+# Draw the sample saved at the end of training
+python turtle_lang.py --run checkpoints/turtle_sample.txt
+
+# More samples from the checkpoint
+python generate.py --checkpoint checkpoints/turtle_gpt.pt --prompt "repeat 4" --temperature 0.2 --top_k 10
+```
+
+The dialect lives in `turtle_lang.py`: `fd` / `bk` / `rt` / `lt` / `pu` / `pd` / `repeat N [ ... ]` / `end`. The artist is Python's built-in [`turtle`](https://docs.python.org/3/library/turtle.html) module (Tk). No extra pip dependency. Drawing needs a display; the parser and tests do not.
+
+Judge this one by **run rate** (does `parse()` accept the sample?), not by pushing loss toward 0. Sample at low temperature (`0.2`–`0.3`). Details and follow-ups are in [exercises.md](exercises.md).
 
 ## How it maps to the lecture
 
@@ -83,7 +114,7 @@ Once you understand this, those are all bolt-ons. The core architecture in `mode
 
 ## Where to go next
 
-- Read [exercises.md](exercises.md) for guided things to try
+- Draw a square with the stretch turtle path (above), then read [exercises.md](exercises.md) for guided things to try
 - [Andrej Karpathy's "Let's build GPT" video](https://www.youtube.com/watch?v=kCc8FmEb1nY) covers the same architecture in much more depth
 - [nanoGPT](https://github.com/karpathy/nanoGPT) — same idea, production-quality, trains GPT-2 reproductions
 - [The Annotated Transformer](http://nlp.seas.harvard.edu/annotated-transformer/) — the original encoder-decoder paper, annotated with PyTorch

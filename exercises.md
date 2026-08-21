@@ -48,6 +48,24 @@ Things to try, roughly in order of difficulty. Each one is designed to deepen on
 
 19. **Measure scaling laws.** Train models at 5 different sizes (~100K, 300K, 1M, 3M, 10M params). Plot loss vs parameter count on a log-log scale. You should see a roughly straight line — those are Chinchilla-style scaling laws in miniature.
 
+## Stretch — a tiny language the model can actually run
+
+Python and C are too big for this MiniGPT: programs do not fit in 128 characters, and one missing colon or brace makes the file junk. The stretch uses a Logo-style turtle dialect instead. Same model (`model.py`), same training loop, different text. The interpreter is Python's stdlib `turtle`.
+
+Draw a known-good program first so you know the artist works:
+
+```bash
+python turtle_lang.py --run data/turtle_sample.txt
+```
+
+20. **Train the turtle model.** Run `python train_turtle.py`. It writes `data/turtle.txt` if needed, trains for 3000 steps, and saves a sample to `checkpoints/turtle_sample.txt`. Draw it with `python turtle_lang.py --run checkpoints/turtle_sample.txt`. Did you get a square, a polygon, or a scribble? Did `parse()` accept it?
+
+21. **Temperature vs run rate.** Using `checkpoints/turtle_gpt.pt`, sample 10 programs at `--temperature 0.2`, `0.5`, and `1.0` (keep `--top_k 10`). Paste each into `parse()` (or save a file and `--run` it). How often is the sample a valid program? Why does low T win here when Shakespeare wanted more variety?
+
+22. **Add a command.** Teach the dialect `circle N` (map it to `turtle.circle`). Extend `tokenize` / `parse` / `execute`, add it to `make_program`, retrain. This is the whole compiler pipeline in miniature: grammar, interpreter, data, model.
+
+23. **Loss is the wrong score.** Compare the Shakespeare loss curve (`train.py`) to the turtle one (`train_turtle.py`). Turtle should drop faster — the language is tiny. Then generate a sample with val loss still around 1.x that nevertheless draws. The metric that matters is "the turtle moved," not a number near 0.2.
+
 ---
 
 Send back results of any of these if you want to compare notes.
