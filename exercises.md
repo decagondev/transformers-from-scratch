@@ -66,6 +66,23 @@ python turtle_lang.py --run data/turtle_sample.txt
 
 23. **Loss is the wrong score.** Compare the Shakespeare loss curve (`train.py`) to the turtle one (`train_turtle.py`). Turtle should drop faster — the language is tiny. Then generate a sample with val loss still around 1.x that nevertheless draws. The metric that matters is "the turtle moved," not a number near 0.2.
 
+## Stretch 2 — a phrasebook, not ChatGPT
+
+Stretch 1 continues turtle. Stretch 2 maps a **closed list of English captions** onto those programs. Same model, eight templates per shape (`draw a …`, `sketch a …`, `make a …`, …). `box` and `square` share a builder.
+
+```bash
+python turtle_lang.py --run data/turtle2_sample.txt
+python train_turtle2.py
+```
+
+24. **Prompt by name.** After training, run `generate.py` with `--checkpoint checkpoints/turtle2_gpt.pt --temperature 0.2 --top_k 10` and prompt `draw a square` (end with a newline). Does `parse()` accept it? Does `--run` look like a square? Try `sketch a box` (same drawing, different caption).
+
+25. **The eight paraphrases.** Using `captions_for("house")` in `turtle2_corpus.py` as the list, try all eight house prompts. How many produce a valid program? Try `draw a castle`. Why does that fail when `draw a house` works?
+
+26. **Add a shape.** Write a builder in `turtle_shapes.py` (keep it under `MAX_BODY_CHARS`), register it in `SHAPES`, regenerate `data/turtle2.txt`, retrain. You should not have to touch `turtle_lang.py`. That is the open/closed split: grammar stays put, drawings extend.
+
+27. **Caption vs code.** Sample stretch 1 with prompt `draw a square` and stretch 2 with prompt `repeat 4`. Crossed prompts should be worse than in-distribution ones. The weights did not "learn English"; they learned which characters follow which characters in *that* file.
+
 ---
 
 Send back results of any of these if you want to compare notes.

@@ -31,7 +31,7 @@ DISTANCES = (20, 40, 50, 80)
 TURN_ANGLES = (45, 60, 90, 120)
 SIDES = (3, 4, 5, 6, 8)
 
-_TOKEN_RE = re.compile(r"repeat|end|fd|bk|rt|lt|pu|pd|\[|\]|\d+")
+_TOKEN_RE = re.compile(r"\b(?:repeat|end|fd|bk|rt|lt|pu|pd)\b|\[|\]|\d+")
 
 Command = tuple[Any, ...]
 
@@ -46,6 +46,8 @@ class ParseError(Exception):
 def tokenize(source: str) -> list[str]:
     """Split source into commands, numbers, and brackets.
 
+    Keywords are matched as whole words so English captions like ``draw a square``
+    or accidental substrings (``friend``, ``left``) are not treated as code.
     Unknown characters are ignored, which lets a noisy model sample still parse
     if the actual tokens are valid.
 

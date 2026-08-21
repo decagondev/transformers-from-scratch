@@ -45,6 +45,9 @@ class TokenizeTests(unittest.TestCase):
         tokens = tokenize("FD 50 !!! RT 90")
         self.assertEqual(tokens, ["fd", "50", "rt", "90"])
 
+    def test_keywords_are_whole_words(self):
+        self.assertEqual(tokenize("friend left repeatable"), [])
+
 
 class ParseTests(unittest.TestCase):
     def test_unrolled_square(self):
@@ -82,6 +85,13 @@ class ParseTests(unittest.TestCase):
     def test_rejects_empty_program(self):
         with self.assertRaises(ParseError):
             parse("end")
+
+    def test_labeled_caption_is_ignored(self):
+        source = "draw a square\nrepeat 4 [ fd 50 rt 90 ]\nend"
+        self.assertEqual(
+            parse(source),
+            [("repeat", 4, [("fd", 50), ("rt", 90)])],
+        )
 
 
 class FirstProgramTests(unittest.TestCase):

@@ -11,11 +11,17 @@ You can read every line of the model in about 15 minutes. Train it on a laptop C
 ├── generate.py         # sample from a trained checkpoint
 ├── download_data.py    # fetch the full ~1MB Tiny Shakespeare corpus
 ├── turtle_lang.py      # tiny Logo dialect + stdlib turtle runner (stretch)
-├── train_turtle.py     # same MiniGPT, trained on turtle programs (stretch)
-├── test_turtle_lang.py # parser/executor tests for the turtle dialect
+├── train_turtle.py     # same MiniGPT, trained on turtle programs (stretch 1)
+├── turtle_shapes.py    # named drawings: square, house, flower, ... (stretch 2)
+├── turtle2_corpus.py   # English caption + program pairs (stretch 2)
+├── train_turtle2.py    # same MiniGPT, trained on labeled turtle (stretch 2)
+├── test_turtle_lang.py
+├── test_turtle_shapes.py
+├── test_turtle2_corpus.py
 ├── data/
 │   ├── sample.txt             # small bundled Shakespeare sample so train.py always runs
-│   └── turtle_sample.txt      # one known-good turtle program; draw with --run
+│   ├── turtle_sample.txt      # one known-good turtle program; draw with --run
+│   └── turtle2_sample.txt     # labeled square: "draw a square" then the program
 ├── exercises.md        # things to try after you've got it running
 └── requirements.txt
 ```
@@ -78,6 +84,35 @@ The dialect lives in `turtle_lang.py`: `fd` / `bk` / `rt` / `lt` / `pu` / `pd` /
 
 Judge this one by **run rate** (does `parse()` accept the sample?), not by pushing loss toward 0. Sample at low temperature (`0.2`–`0.3`). Details and follow-ups are in [exercises.md](exercises.md).
 
+## Stretch 2: ask for a drawing by name
+
+Stretch 1 continues turtle code (`repeat 4` → a square). It will not follow `"draw a square"` — that English was never in the training file. Stretch 2 trains the **same MiniGPT** on labeled pairs: eight captions per shape, then the program.
+
+```
+draw a square
+repeat 4 [ fd 50 rt 90 ]
+end
+```
+
+`box` uses the same recipe as `square`. Other names: triangle, rectangle, pentagon, hexagon, octagon, star, circle, diamond, flower, house. This is a closed phrasebook, not ChatGPT. `"draw a castle"` was never seen and will fail.
+
+```bash
+# Known-good labeled program (stdlib turtle; click the window to close)
+python turtle_lang.py --run data/turtle2_sample.txt
+
+# Train (writes data/turtle2.txt if missing)
+python train_turtle2.py
+
+# Draw the sample saved at the end of training
+python turtle_lang.py --run checkpoints/turtle2_sample.txt
+
+# Prompt with a caption (note the newline after the phrase)
+python generate.py --checkpoint checkpoints/turtle2_gpt.pt --prompt "sketch a box
+" --temperature 0.2 --top_k 10
+```
+
+The caption is ignored by `parse()`; only the turtle lines run. Sample at `0.2`. Exercises 24–27 cover the eight paraphrases and adding a shape.
+
 ## How it maps to the lecture
 
 | Slide concept            | Where to find it in code                                    |
@@ -114,7 +149,7 @@ Once you understand this, those are all bolt-ons. The core architecture in `mode
 
 ## Where to go next
 
-- Draw a square with the stretch turtle path (above), then read [exercises.md](exercises.md) for guided things to try
+- Draw a square with stretch 1, then try `draw a square` with stretch 2 (above). Read [exercises.md](exercises.md) for guided things to try
 - [Andrej Karpathy's "Let's build GPT" video](https://www.youtube.com/watch?v=kCc8FmEb1nY) covers the same architecture in much more depth
 - [nanoGPT](https://github.com/karpathy/nanoGPT) — same idea, production-quality, trains GPT-2 reproductions
 - [The Annotated Transformer](http://nlp.seas.harvard.edu/annotated-transformer/) — the original encoder-decoder paper, annotated with PyTorch

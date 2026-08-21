@@ -1,0 +1,3 @@
+draw a square
+repeat 4 [ fd 50 rt 90 ]
+end
