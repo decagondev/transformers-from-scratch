@@ -83,6 +83,22 @@ python train_turtle2.py
 
 27. **Caption vs code.** Sample stretch 1 with prompt `draw a square` and stretch 2 with prompt `repeat 4`. Crossed prompts should be worse than in-distribution ones. The weights did not "learn English"; they learned which characters follow which characters in *that* file.
 
+## Stretch 3 — capacity, context, and steps
+
+Same captions and dialect as stretch 2; a larger MiniGPT (~5M params, 256 context, 10000 steps). Scale is only in `train_turtle3.py` — `model.py` defaults stay the small teaching toy.
+
+```bash
+python train_turtle3.py
+```
+
+Expect about an hour on CPU. On GPU it is much faster.
+
+28. **Stretch 2 vs stretch 3.** After both are trained, try the same five prompts on each checkpoint (`draw a square`, `sketch a box`, `draw a triangle`, `draw a flower`, `draw a house`) at temperature `0.2`. How often does each parse? How often is the *right* shape? Where does the bigger model help most?
+
+29. **Time the run.** Note wall time for `train_turtle3.py` on your machine. If it is ~30 minutes, raise `MAX_ITERS`. If it is past 90 minutes or the machine swaps, try `N_EMBD = 192`, `N_HEAD = 6`, or `BATCH_SIZE = 8`. What is the trade-off?
+
+30. **Defaults stay small.** Confirm `Config` in `model.py` is still `n_layer=4`, `n_embd=128`. Why keep stretch 1/2 on the tiny defaults while stretch 3 overrides in the trainer? (Hint: open/closed — demos extend without rewriting the core.)
+
 ---
 
 Send back results of any of these if you want to compare notes.

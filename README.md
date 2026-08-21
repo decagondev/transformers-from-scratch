@@ -15,6 +15,7 @@ You can read every line of the model in about 15 minutes. Train it on a laptop C
 ├── turtle_shapes.py    # named drawings: square, house, flower, ... (stretch 2)
 ├── turtle2_corpus.py   # English caption + program pairs (stretch 2)
 ├── train_turtle2.py    # same MiniGPT, trained on labeled turtle (stretch 2)
+├── train_turtle3.py    # larger MiniGPT on the same phrasebook (stretch 3, ~1h CPU)
 ├── test_turtle_lang.py
 ├── test_turtle_shapes.py
 ├── test_turtle2_corpus.py
@@ -113,6 +114,35 @@ python generate.py --checkpoint checkpoints/turtle2_gpt.pt --prompt "sketch a bo
 
 The caption is ignored by `parse()`; only the turtle lines run. Sample at `0.2`. Exercises 24–27 cover the eight paraphrases and adding a shape.
 
+## Stretch 3: a bigger turtle (~1 hour on CPU)
+
+Same phrasebook as stretch 2; more capacity and a longer context so captions map more reliably. `model.py` defaults stay the teaching toy — scale lives only in `train_turtle3.py`.
+
+| | Stretch 2 | Stretch 3 |
+|---|---|---|
+| `n_layer` | 4 | 6 |
+| `n_embd` | 128 | 256 |
+| `n_head` | 4 | 8 |
+| `block_size` | 128 | 256 |
+| params | ~0.8M | ~5M |
+| steps | 3000 | 10000 |
+| batch | 32 | 16 |
+| CPU wall time | minutes | about an hour |
+
+```bash
+# Train (writes data/turtle3.txt if missing; ~1h on CPU, much faster on GPU)
+python train_turtle3.py
+
+# Draw the sample saved at the end of training
+python turtle_lang.py --run checkpoints/turtle3_sample.txt
+
+# Prompt with a caption
+python generate.py --checkpoint checkpoints/turtle3_gpt.pt --prompt "draw a house
+" --temperature 0.2 --top_k 10
+```
+
+If training finishes in ~30 minutes, raise `MAX_ITERS`. If it is still crawling past 90 minutes or the machine swaps, try `N_EMBD = 192`, `N_HEAD = 6`, or `BATCH_SIZE = 8` at the top of `train_turtle3.py`. Still a closed phrasebook — `draw a castle` fails. Exercises 28–30 compare stretch 2 vs 3.
+
 ## How it maps to the lecture
 
 | Slide concept            | Where to find it in code                                    |
@@ -144,12 +174,12 @@ Once you understand this, those are all bolt-ons. The core architecture in `mode
 
 ## Hardware notes
 
-- **CPU only**: defaults train in ~3-5 minutes. You'll get coherent character-level output.
-- **GPU**: drops to ~30 seconds. Try bumping `n_layer`, `n_head`, `n_embd` and `block_size` in `model.py` for a noticeably better model.
+- **CPU only**: Shakespeare / turtle stretch 1–2 train in a few minutes. Stretch 3 (`train_turtle3.py`) is sized for about an hour.
+- **GPU**: the small demos drop to tens of seconds; stretch 3 is much faster than an hour. Scale lives in the trainers, not in `model.py` defaults.
 
 ## Where to go next
 
-- Draw a square with stretch 1, then try `draw a square` with stretch 2 (above). Read [exercises.md](exercises.md) for guided things to try
+- Draw a square with stretch 1, try `draw a square` with stretch 2, then the larger stretch 3 model. Read [exercises.md](exercises.md) for guided things to try
 - [Andrej Karpathy's "Let's build GPT" video](https://www.youtube.com/watch?v=kCc8FmEb1nY) covers the same architecture in much more depth
 - [nanoGPT](https://github.com/karpathy/nanoGPT) — same idea, production-quality, trains GPT-2 reproductions
 - [The Annotated Transformer](http://nlp.seas.harvard.edu/annotated-transformer/) — the original encoder-decoder paper, annotated with PyTorch
